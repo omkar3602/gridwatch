@@ -1,0 +1,18 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_USER: gridwatch, POSTGRES_HOST_AUTH_METHOD: trust}
+        ports: ["5434:5432"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get install -y postgresql-client
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.lock
+      - run: PG_BIN=/usr/bin .venv/bin/python -m pytest -q
+      - run: cd transform && DBT_PROFILES_DIR=. ../.venv/bin/dbt parse
