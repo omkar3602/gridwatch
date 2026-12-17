@@ -16,3 +16,10 @@ models:
   - name: mart_revisions
     data_tests:
       - unique_together: {arguments: {columns: [ba, hour_end, changed_at]}}
+  - name: fct_demand_first_reported
+    data_tests:
+      - unique_together: {arguments: {columns: [ba, hour_end]}}
+  - name: mart_data_alerts
+    description: Operators whose demand stopped arriving or jumped 3x from its last-week average. Warns, doesn't fail the build.
+    data_tests:
+      - empty_model: {config: {severity: warn}}
