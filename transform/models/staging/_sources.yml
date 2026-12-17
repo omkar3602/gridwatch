@@ -1,0 +1,19 @@
+sources:
+  - name: raw
+    tables:
+      - name: balance
+        columns:
+          - name: ba
+            data_tests: [not_null]
+      - name: balance_history
+      - name: weather
+      - name: files
+models:
+  - name: stg_weather
+    data_tests:
+      - unique_together: {arguments: {columns: [ba, hour_end]}}
+seeds:
+  - name: stations
+    columns:
+      - name: station
+        data_tests: [unique, not_null]

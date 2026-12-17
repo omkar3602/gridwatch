@@ -1,0 +1,13 @@
+name: gridwatch
+version: "1.0"
+profile: gridwatch
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+models:
+  gridwatch:
+    staging: {+materialized: view, +schema: staging}
+    marts: {+materialized: table, +schema: marts}
+seeds:
+  gridwatch: {+schema: staging}

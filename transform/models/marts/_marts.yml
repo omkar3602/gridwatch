@@ -1,0 +1,18 @@
+models:
+  - name: fct_grid_hourly
+    data_tests:
+      - unique_together: {arguments: {columns: [ba, hour_end]}}
+    columns:
+      - name: ba
+        data_tests: [not_null]
+      - name: hour_end
+        data_tests: [not_null]
+  - name: mart_fuel_mix_daily
+    data_tests:
+      - unique_together: {arguments: {columns: [ba, day]}}
+  - name: mart_forecast_accuracy_monthly
+    data_tests:
+      - unique_together: {arguments: {columns: [ba, month]}}
+  - name: mart_revisions
+    data_tests:
+      - unique_together: {arguments: {columns: [ba, hour_end, changed_at]}}

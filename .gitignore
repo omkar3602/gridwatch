@@ -1,0 +1,10 @@
+.local/
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+transform/target/
+transform/logs/
+transform/.user.yml
+orchestration/.airflow/
+.DS_Store

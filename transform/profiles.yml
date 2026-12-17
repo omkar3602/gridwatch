@@ -1,0 +1,12 @@
+gridwatch:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: 127.0.0.1
+      port: 5434
+      user: gridwatch
+      password: ""
+      dbname: "{{ env_var('GW_DBNAME', 'gridwatch') }}"
+      schema: public
+      threads: 2
