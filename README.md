@@ -32,7 +32,7 @@ the first load (December 17, 2026), because EIA doesn't publish earlier versions
   the same fuels, and an unknown one raises an error. So does a web page in place of data.
 - **Bad figures:** demand of zero, or below a fifth or above four times the operator's median, becomes null.
 - **Late weather:** NOAA is about a week behind. When it arrives, the hours it belongs to are rebuilt.
-- **Checks (14 in dbt):** unique keys, no missing hours, weather coverage, and the incremental table matching raw.
+- **Checks (13 in dbt):** unique keys, no missing hours, weather coverage, and the incremental table matching raw.
 
 ## Run
 
