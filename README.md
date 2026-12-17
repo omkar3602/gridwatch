@@ -46,6 +46,16 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.lock
 .venv/bin/python -m pytest tests                                 # follows a revision from file to marts
 ```
 
+### Daily updates (off by default)
+
+```bash
+./scripts/schedule.sh run            # update once, now
+./scripts/schedule.sh on 17:00       # update every day at 17:00 (macOS); "off" stops it, "status" shows the last run
+```
+
+Each update is one Airflow run that ends when the work is done, so nothing stays running in between. On the first of the
+month it asks about every file since 2024 instead of only recent ones. "on" hasn't been tried yet; "run" has.
+
 Airflow 3: `AIRFLOW=/path/to/airflow ./orchestration/airflow.sh standalone`, or one run with `dags test gridwatch_daily`.
 
 ## Worth knowing
