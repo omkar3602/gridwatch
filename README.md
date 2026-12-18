@@ -24,6 +24,23 @@ NOAA GHCNh, 22 city weather stations ─────────────┘ 
 Now: 1.57 million grid rows for 64 operators, 566,000 hourly weather readings, 506 MB. History of revisions starts with
 the first load (December 17, 2026), because EIA doesn't publish earlier versions, so `mart_revisions` starts out empty.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  EIA["EIA-930 hourly grid files"] -->|ETag check, changed files only| L[pipeline.load]
+  NOAA["NOAA GHCNh, 22 weather stations"] --> L
+  L -->|upsert, keep old versions| RAW[("raw.*<br>Postgres 17")]
+  RAW --> STG["staging.*<br>dbt views"] --> MARTS["marts.*<br>dbt tables, incremental"]
+  MARTS --> FR[fct_demand_first_reported]
+  MARTS --> AL[mart_data_alerts]
+  MARTS --> PAGE["pipeline.report<br>summary page"]
+  MARTS --> LC["LoadCast (ML2)"]
+  AF["Airflow DAG<br>off by default"] -.runs.-> L & STG & PAGE
+```
+
+![GridWatch summary page](docs/summary.png)
+
 ## How it handles trouble
 
 - **Unchanged files** are skipped by their ETag; a daily run with nothing new takes about 16 seconds to find that out.
