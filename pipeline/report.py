@@ -32,34 +32,51 @@ def data(db):
 
 PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GridWatch</title><style>
-:root { color-scheme: light dark; --bg:#fafaf8; --card:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e4e3de; --bar:#3b6fb6; }
-@media (prefers-color-scheme: dark) { :root { --bg:#151514; --card:#1f1f1d; --ink:#ecebe6; --muted:#9a9993; --line:#33332f; --bar:#78a6e8; } }
-body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink) } main { max-width:900px; margin:0 auto; padding:36px 20px 60px }
-h1 { margin:0; font-size:26px } h2 { font-size:17px; margin:0 0 6px } .muted { color:var(--muted) } .small { font-size:13px; color:var(--muted) }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:16px }
-.tiles { display:flex; gap:28px; flex-wrap:wrap } .tile b { display:block; font-size:24px }
-table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums } th, td { padding:5px 6px; border-bottom:1px solid var(--line); text-align:right }
-th:first-child, td:first-child { text-align:left } th { font-size:12px; color:var(--muted); font-weight:600 }
-.bar { display:inline-block; height:8px; border-radius:0 4px 4px 0; background:var(--bar); vertical-align:middle; margin-left:6px }
+:root { --paper:#fbfaf7; --ink:#111; --muted:#666; --line:#ddd; --rule:#111; --red:#c8102e; --hi:#ffd34d;
+  --coal:#4a4a4a; --gas:#e07b39; --nuclear:#7b5ea7; --oil:#8c564b; --hydro:#2b7bba; --solar:#f2c12e; --wind:#3fa796; --other:#bbb; }
+* { box-sizing:border-box } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Georgia,"Times New Roman",serif }
+.sans { font-family:-apple-system,"Helvetica Neue",Arial,sans-serif }
+main { max-width:980px; margin:0 auto; padding:26px 22px 60px }
+.mast { border-bottom:4px double var(--rule); padding-bottom:10px; display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px }
+.mast h1 { margin:0; font-size:40px; letter-spacing:-.02em; font-weight:700 } .mast h1 b { color:var(--red) } .mast .date { font:13px -apple-system,Arial,sans-serif; color:var(--muted); text-transform:uppercase; letter-spacing:.1em }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--rule); font-family:-apple-system,Arial,sans-serif }
+.stats div { padding:14px 0 12px; } .stats div + div { border-left:1px solid var(--line); padding-left:18px } .stats b { display:block; font-size:28px; font-weight:700; font-variant-numeric:tabular-nums } .stats span { font-size:13px; color:var(--muted) }
+.alert b { color:var(--red) }
+h2 { font-size:24px; margin:30px 0 2px; line-height:1.2 } .kicker { font:700 11px -apple-system,Arial,sans-serif; color:var(--red); text-transform:uppercase; letter-spacing:.14em; margin-top:30px }
+.kicker + h2 { margin-top:4px } .dek { color:var(--muted); margin:0 0 14px; font-style:italic }
+.rows { font-family:-apple-system,Arial,sans-serif; font-size:14px } .r { display:grid; grid-template-columns:170px 1fr 70px; gap:12px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line) }
+.r .n { font-weight:600 } .r .v { text-align:right; font-variant-numeric:tabular-nums; font-weight:600 }
+.track { height:14px; background:#eee; position:relative } .track i { position:absolute; top:0; bottom:0; background:var(--ink) } .track i.over { background:var(--red) }
+.mix { display:flex; height:16px } .mix i { display:block; height:16px } .mix i + i { border-left:2px solid var(--paper) }
+.key { display:flex; flex-wrap:wrap; gap:4px 14px; font:12px -apple-system,Arial,sans-serif; color:var(--muted); margin:10px 0 0 } .key i { display:inline-block; width:10px; height:10px; margin-right:5px; vertical-align:-1px }
+.box { border:1px solid var(--rule); padding:14px 16px; margin-top:8px; font-family:-apple-system,Arial,sans-serif; font-size:14px } .box p { margin:4px 0 } .box b { color:var(--red) }
+@media (max-width:640px) { .stats { grid-template-columns:1fr } .stats div + div { border-left:0; padding-left:0; border-top:1px solid var(--line) } .r { grid-template-columns:110px 1fr 56px } }
 </style></head><body><main>
-<h1>GridWatch</h1><p class="muted">Hourly US electricity demand and generation from EIA-930, with NOAA weather. Generated <span id="gen"></span>.</p>
-<div class="card tiles" id="tiles"></div>
-<div class="card"><h2>How good are the operators' own day-ahead forecasts? (this year)</h2><p class="small">Mean absolute percentage error; bias is the average over- (+) or under- (−) forecast.</p><table id="acc"></table></div>
-<div class="card"><h2>What generated the power, last 30 days</h2><p class="small">Share of each operator's generation. "Other" includes batteries and anything EIA doesn't classify.</p><table id="mix"></table></div>
-<div class="card"><h2>Data alerts</h2><p class="small">Demand that stopped arriving for 48 hours, or an hour more than 3× above or below its last-week average.</p><table id="alerts"></table></div>
+<header class="mast"><h1>Grid<b>Watch</b></h1><span class="date" id="gen"></span></header>
+<section class="stats" id="tiles"></section>
+<p class="kicker">Forecasts</p><h2>Who sees tomorrow coming?</h2><p class="dek">How far each grid operator's day-ahead forecast landed from actual demand this year. Red means it tends to forecast too high.</p>
+<div class="rows" id="acc"></div>
+<p class="kicker">Power mix</p><h2>Where the electricity came from</h2><p class="dek">Share of generation by source over the last 30 days.</p>
+<div class="rows" id="mix"></div><div class="key" id="key"></div>
+<p class="kicker">Watchlist</p><h2>Something looks off</h2><p class="dek">Regions whose numbers stopped arriving, or jumped far from their usual level.</p>
+<div class="box" id="alerts"></div>
 </main><script>
 const D = __DATA__, $ = s => document.querySelector(s), n = x => Number(x).toLocaleString(), esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-$("#gen").textContent = D.generated;
-const t = D.totals, r = D.revisions, f = D.first_reported;
-$("#tiles").innerHTML = [[n(t.hours), "operator-hours since " + t.first], [t.operators, "grid operators"], [n(r.changes), "published figures EIA later changed"],
-  [n(f.hours), "hours kept as first reported"]].map(([v, l]) => `<div class="tile"><b>${v}</b><span class="small">${l}</span></div>`).join("");
-$("#acc").innerHTML = "<tr><th>Operator</th><th>Error</th><th>Bias</th><th>Hours</th></tr>" + D.accuracy.map(a =>
-  `<tr><td>${a.ba}</td><td>${a.mape.toFixed(2)}%<span class="bar" style="width:${a.mape * 10}px"></span></td><td>${a.bias > 0 ? "+" : ""}${a.bias.toFixed(2)}%</td><td>${n(a.hours)}</td></tr>`).join("");
+const NAME = {PJM:"PJM · Mid-Atlantic", MISO:"MISO · Midwest", ERCO:"ERCOT · Texas", CISO:"CAISO · California", NYIS:"NYISO · New York", ISNE:"ISO New England", SWPP:"SPP · Great Plains", SOCO:"Southern Co. · Southeast", SPA:"Southwestern Power Admin."};
+const nm = b => NAME[b] || b;
+$("#gen").textContent = new Date(D.generated.replace(" ", "T")).toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric", year:"numeric"});
+const t = D.totals;
+$("#tiles").innerHTML = `<div><b>${(t.hours / 1e6).toFixed(2)}M</b><span>hours of grid data since ${t.first.slice(0, 4)}</span></div><div><b>${t.operators}</b><span>grid operators tracked</span></div>
+  <div class="${D.alerts.length ? "alert" : ""}"><b>${D.alerts.length}</b><span>${D.alerts.length === 1 ? "region" : "regions"} on the watchlist</span></div>`;
+const worst = Math.max(...D.accuracy.map(a => a.mape));
+$("#acc").innerHTML = D.accuracy.map(a => `<div class="r"><span class="n">${nm(a.ba)}</span><span class="track"><i class="${a.bias > 0 ? "over" : ""}" style="left:0;width:${100 * a.mape / worst}%"></i></span><span class="v">${a.mape.toFixed(1)}%</span></div>`).join("");
 const fuels = __FUELS__;
-$("#mix").innerHTML = "<tr><th>Operator</th>" + fuels.map(x => `<th>${x}</th>`).join("") + "</tr>" + D.mix.map(m => { const tot = fuels.reduce((s, x) => s + m[x], 0) || 1;
-  return `<tr><td>${m.ba}</td>` + fuels.map(x => `<td>${m[x] / tot >= 0.005 ? (100 * m[x] / tot).toFixed(0) + "%" : "–"}</td>`).join("") + "</tr>"; }).join("");
-$("#alerts").innerHTML = D.alerts.length ? "<tr><th>Operator</th><th>Alert</th><th>Hour</th><th>Demand MW</th><th>Usual MW</th></tr>" + D.alerts.map(a =>
-  `<tr><td>${esc(a.ba)}</td><td>${a.alert}</td><td>${a.hour_end.slice(0, 16)}</td><td>${a.demand_mw == null ? "–" : n(a.demand_mw)}</td><td>${a.usual_mw == null ? "–" : n(a.usual_mw)}</td></tr>`).join("") : "<tr><td>No alerts.</td></tr>";
+$("#mix").innerHTML = D.mix.map(m => { const tot = fuels.reduce((s, x) => s + m[x], 0) || 1;
+  return `<div class="r"><span class="n">${nm(m.ba)}</span><span class="mix">` + fuels.filter(x => m[x] / tot >= 0.01).map(x => `<i title="${x} ${(100 * m[x] / tot).toFixed(0)}%" style="width:${100 * m[x] / tot}%;background:var(--${x})"></i>`).join("") +
+  `</span><span class="v">${(100 * (m.solar + m.wind + m.hydro) / tot).toFixed(0)}%<br><small style="font-weight:400;color:var(--muted)">renewable</small></span></div>`; }).join("");
+$("#key").innerHTML = fuels.map(x => `<span><i style="background:var(--${x})"></i>${x}</span>`).join("");
+const what = a => a.alert === "stopped" ? "stopped reporting" : a.alert === "spike" ? "jumped well above normal" : "dropped well below normal";
+$("#alerts").innerHTML = D.alerts.length ? D.alerts.map(a => `<p><b>${esc(nm(a.ba))}</b> ${what(a)} at ${a.hour_end.slice(11, 16)} on ${a.hour_end.slice(0, 10)}${a.demand_mw != null ? ` — ${n(a.demand_mw)} MW against a usual ${n(a.usual_mw)} MW` : ""}.</p>`).join("") : "<p>All quiet. Every region is reporting normally.</p>";
 </script></body></html>"""
 
 
